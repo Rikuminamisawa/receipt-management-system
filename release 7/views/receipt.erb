@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css">
+  <title>レシート入力</title>
+  <style>
+    .sidebar {
+      width: 200px;
+      background-color: #f8f9fa;
+      padding: 10px;
+      height: 100vh;
+    }
+    .form-container {
+      flex-grow: 1;
+      padding: 30px;
+    }
+    .form-group input {
+      width: 300px;
+      background-color: #e9ecef;
+      border: none;
+      padding: 5px;
+    }
+    .photo-btn {
+      background-color: #b3b3b3;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="d-flex">
+    <div class="sidebar">
+      <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/">ホーム</a>
+      <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/receipt">レシート入力</a>
+      <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount">金額管理</a>
+      <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/admin">権限管理</a>
+      <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/plan">予算計画</a>
+      <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount_u">ユーザー金額</a>
+      <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/excel"onclick="return confirm('本当に実行しますか？');">Excel出力</a>
+      <!--<a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/setting">設定</a>-->
+      <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/year">年予算</a>
+      <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/signout">サインアウト</a>
+    </div>
+
+    <div class="form-container">
+      <form action="/group/<%= @group.groupid %>/receipt" method="post" enctype="multipart/form-data">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <label class="h5">日付</label>
+        </div>
+
+        <div>
+          <h1>写真撮影</h1>
+          <video id="video" autoplay playsinline width="400"></video><br>
+          <button type="button" id="capture" class="photo-btn">📸 撮影</button>
+          <canvas id="canvas" style="display: none;"></canvas>
+        </div>
+
+        <!--<label class="h5 mt-3">名前</label>-->
+        <!--<div class="form-group">-->
+        <!--  <input type="text" name="username" placeholder="Riku" class="form-control">-->
+        <!--</div>-->
+
+        <label class="h5">写真</label>
+        <div class="form-group">
+          <input type="file" name="file" accept="image/*" id="image-input" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary">送信</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureButton = document.getElementById('capture');
+    const imageInput = document.getElementById('image-input');
+    const context = canvas.getContext('2d');
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+        video.play();
+      })
+      .catch(err => {
+        console.error('カメラへのアクセスに失敗しました:', err);
+        alert('カメラへのアクセスに失敗しました。');
+      });
+
+    captureButton.addEventListener('click', () => {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(blob => {
+        const file = new File([blob], 'captured_image.png', { type: 'image/png' });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        imageInput.files = dataTransfer.files;
+      }, 'image/png');
+    });
+            document.addEventListener("DOMContentLoaded", () => {
+          const notice = document.body.dataset.notice;
+          if (notice) {
+            alert(notice);
+          }
+        });
+  </script>
+</body>
+</html>

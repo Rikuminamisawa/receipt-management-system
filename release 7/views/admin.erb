@@ -1,0 +1,89 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css">
+
+ <style>
+        .sidebar {
+            width: 200px;
+            background-color: #f8f9fa;
+            padding: 10px;
+            height: 100vh;
+        }
+        .form-container {
+            flex-grow: 1;
+            padding: 30px;
+        }
+        .form-group input {
+            width: 300px;
+            background-color: #e9ecef;
+            border: none;
+            padding: 5px;
+        }
+        .photo-btn {
+            background-color: #b3b3b3;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .line_img {
+          margin: 30px;
+          text-aline:center;
+        }
+</style>
+<div class="d-flex">
+        <!-- サイドバー -->
+        <div class="sidebar">
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/">ホーム</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/receipt">レシート入力</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount">金額管理</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/admin">権限管理</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/plan">予算計画</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount_u">ユーザー金額</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/excel"onclick="return confirm('本当に実行しますか？');">Excel出力</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/year">年予算</a>
+            <!--<a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/setting">設定</a>-->
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/signout">サインアウト</a>
+        </div>
+
+    <!-- メインコンテンツ -->
+    <main role="main" class="col-md-10 ml-sm-auto pt-3">
+      <div class="row">
+        <div class="col">
+          <h4>admin</h4>
+          <table class="table table-bordered">
+            <thead class="thead-light">
+              <tr>
+                <th>権限</th>
+                <th>NAME</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @admin.each do |admin| %>
+                <tr>
+                    <td><%= admin.admin ? "Admin" : "部員" %></td>
+                    <td><%= admin.user %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+        <div class="col-md-4">
+          <a class="btn btn-secondary btn-block mb-3" href="/group/<%= @group.groupid %>/c_admin">管理者変更</a>
+          <a class="btn btn-secondary btn-block mb-3" href="/group/<%= @group.groupid %>/c_password">パスワード変更</a>
+            <button id="showImageBtn" class="btn btn-secondary btn-block mb-3">LineBotのQR表示</button>
+            <div>
+              <img id="myImage" src="/img/line_chatbot_qr.png" alt="表示される画像" style="display: none;">
+            </div>
+          <script>
+            document.getElementById("showImageBtn").addEventListener("click", function() {
+              const image = document.getElementById("myImage");
+              if (image.style.display === "none") {
+                image.style.display = "block";
+              } else {
+                image.style.display = "none";
+              }
+            });
+          </script>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

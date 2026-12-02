@@ -1,0 +1,141 @@
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <title>タイトル</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartkick/chartkick.min.js"></script>
+    <style>
+        .sidebar {
+            width: 200px;
+            background-color: #f8f9fa;
+            padding: 10px;
+            height: 100vh;
+        }
+        .content  {
+            flex-grow: 1;
+            padding: 20px;
+        }
+        .text-center{
+            margin:0 auto;
+            margin-top:41px;
+        }
+        .pie-chart {
+            width: 300px;
+            height: 300px;
+            background-color: #e9ecef;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .box {
+            width: 10vw;
+            background-color: #e9ecef;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px;
+        }
+        .flex-grow-1{
+            width:73.35vw;
+        }
+    </style>
+</head>
+<body data-notice="<%= @notice %>">
+    <% if @group.nil? %>
+        <div class="text-center mt-5">
+            <h2 class="kaikei">会計管理サイト</h2>
+            <h2 class="roguin">グループに入るor作る</h2>
+            <a href="/group_s" class="btn btn-primary">グループにログイン</a>
+            <a href="/group_t" class="btn btn-success">グループの新規登録</a><br>
+        </div>
+    <% else %>
+        <% unless session[:user] %>
+            <div class="text-center mt-5">
+                <h2 class="kaikei">会計管理サイト</h2>
+                <h2 class="roguin">ログイン画面</h2>
+                <a href="/group/<%= @group.groupid %>/signin" class="btn btn-primary">ログイン</a>
+                <a href="/group/<%= @group.groupid %>/signup" class="btn btn-success">新規登録</a><br>
+                <h2 class="mt-3">未ログイン</h2>
+            </div>
+        <% else %>
+        <div class="d-flex">
+            <!-- サイドバー -->
+            <div class="sidebar">
+                <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/">ホーム</a>
+                <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/receipt">レシート入力</a>
+                <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount">金額管理</a>
+                <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/admin">権限管理</a>
+                <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/plan">予算計画</a>
+                <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount_u">ユーザー金額</a>
+                <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/excel"onclick="return confirm('本当に実行しますか？');">Excel出力</a>
+                <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/year">年予算</a>
+                <!--<a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/setting">設定</a>-->
+                <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/signout">サインアウト</a>
+            </div>
+    
+            <!-- メインコンテンツ -->
+                  <div class="text-center mb-4">
+                    <h3><%= @current_month %> の使用金額</h3>
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <form method="get" action="">
+                          <label for="month">月選択:</label>
+                          <select name="month" id="month" onchange="this.form.submit()">
+                            <% @month_list.each do |month| %>
+                              <option value="<%= month %>" <%= 'selected' if month == @current_month %>><%= month %></option>
+                            <% end %>
+                          </select>
+                        </form>
+                    </div>
+                    <% if @monthly_data[@current_month].empty? %>
+                      <p>データがありません。</p>
+                    <% else %>
+                      <%= pie_chart @monthly_data[@current_month] %>
+                    <% end %>
+                    <div class="mt-3">
+                      <% @monthly_data[@current_month].each do |user, amount| %>
+                        <p><%= user %> / <%= amount %> 円</p>
+                      <% end %>
+                    </div>
+                </div>
+                <!-- 右側情報 -->
+                <div class="d-flex flex-column gap-3">
+                    <div class="box">
+                        <p>残り残金</p>
+                        <p><%= @leftover %> 円</p>
+                    </div>
+                    <div class="box">
+                        <p>使いすぎか判定コメント</p>
+                        <% if @leftover < 0 %>
+                            <p class="text-danger">予算オーバーです！</p>
+                        <% elsif @leftover < 5000 %>
+                            <p class="text-warning">予算が少なくなっています。</p>
+                        <% else %>
+                            <p class="text-success">まだ余裕があります。</p>
+                        <% end %>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% end %>
+    <% end %>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const notice = document.body.dataset.notice;
+      if (notice) {
+        alert(notice);
+      }
+    });
+  </script>
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+</body>
+</html>
+
+
+

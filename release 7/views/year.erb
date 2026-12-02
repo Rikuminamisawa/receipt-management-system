@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>予算管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        .sidebar {
+            width: 200px;
+            background-color: #f8f9fa;
+            padding: 10px;
+            height: 100vh;
+        }
+        .table-container {
+            flex-grow: 1;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .table-left, .table-right {
+            width: 48%;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #aaa;
+            padding: 8px;
+            text-align: center;
+        }
+        .form-group input {
+            width: 300px;
+            background-color: #e9ecef;
+            border: none;
+            padding: 5px;
+        }
+        .col-12{
+            padding-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="d-flex">
+        <!-- サイドバー -->
+        <div class="sidebar">
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/">ホーム</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/receipt">レシート入力</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount">金額管理</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/admin">権限管理</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/plan">予算計画</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount_u">ユーザー金額</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/excel"onclick="return confirm('本当に実行しますか？');">Excel出力</a>
+            <!--<a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/setting">設定</a>-->
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/year">年予算</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/signout">サインアウト</a>
+        </div>
+        <!-- メインコンテンツ -->
+         <div class="container mt-4">
+          <div class="card mt-4 p-3">
+            <h4>年間予算計画入力</h4>
+            <form action="/group/<%= @group.groupid %>/yearly_plan" method="post" class="row g-3">
+              <div class="col-md-3">
+                <input type="number" name="year" min="1900" max="9999" class="form-control" placeholder="2025" required>
+              </div>
+              <div class="col-md-5">
+                <input type="text" name="purpose" class="form-control" placeholder="用途" required>
+              </div>
+              <div class="col-md-4">
+                <input type="number" name="budget" min="0" max="99999999" class="form-control" placeholder="年間予算" required>
+              </div>
+              <div class="col-12 text-center">
+                <input type="submit" class="btn btn-primary" value="送信">
+              </div>
+            </form>
+          </div>
+        
+          <div class="mt-4">
+            <h4>年間予算リスト</h4>
+            <% if @yearly_plans && @yearly_plans.any? %>
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>年</th>
+                    <th>用途</th>
+                    <th>予算</th>
+                    <th>残額</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @yearly_plans.each do |plan| %>
+                    <tr>
+                      <td><%= plan.year %></td>
+                      <td><%= plan.purpose %></td>
+                      <td><%= plan.budget %></td>
+                      <td><%= plan.leftover %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            <% else %>
+              <p>今年のプランはまだ登録されていません。</p>
+            <% end %>
+          </div>
+        </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            <% if @alert_message %>
+                alert("<%= @alert_message %>");
+                history.back();  // 元のページに戻る
+            <% end %>
+        });
+    </script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css">
+ <style>
+        .sidebar {
+            width: 200px;
+            background-color: #f8f9fa;
+            padding: 10px;
+            height: 100vh;
+        }
+        .table-container {
+            flex-grow: 1;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .table-left, .table-right {
+            width: 48%;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #aaa;
+            padding: 8px;
+            text-align: center;
+        }
+        .table-right input {
+            width: 80%;
+            text-align: center;
+        }
+    </style>
+<% if @alert_message == "アクセスできません" %>
+        <!-- アクセス拒否のため、ページ内容を表示しない -->
+    <% else %>
+      <div class="d-flex">
+        <!-- サイドバー -->
+        <div class="sidebar">
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/">ホーム</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/receipt">レシート入力</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount">金額管理</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/admin">権限管理</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/plan">予算計画</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount_u">ユーザー金額</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/excel"onclick="return confirm('本当に実行しますか？');">Excel出力</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/year">年予算</a>
+            <!--<a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/setting">設定</a>-->
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/signout">サインアウト</a>
+        </div>
+        <main role="main" class="col-md-10 ml-sm-auto pt-3">
+      <div class="row">
+        <div class="col">
+          <h4>admin</h4>
+          <table class="table table-bordered">
+            <thead class="thead-light">
+              <tr>
+                <th>権限</th>
+                <th>NAME</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @admin.each_with_index do |admin| %>
+                <tr>
+                    <td><%= admin.admin ? "Admin" : "部員" %></td>
+                    <td><%= admin.user %></td>
+                    <td>
+                        <form action="/group/<%= @group.groupid %>/c_admin/<%= admin.id %>" method="post">
+                            <input type="checkbox" name="check_admin" value="true" <%= 'checked' if admin.admin  %> onchange="this.form.submit();">
+                        </form>
+                    </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+  <% end %>

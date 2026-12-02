@@ -1,0 +1,243 @@
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css">
+    
+    <title>金額管理</title>
+    <style>
+        .modal {
+          overflow-y: auto;
+          max-height: 90%;
+        }
+        .sidebar {
+            width: 200px;
+            background-color: #f8f9fa;
+            padding: 10px;
+            height: 100vh;
+        }
+        .table-container {
+            flex-grow: 1;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .table-left, .table-right {
+            width: 100%;
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #aaa;
+            padding: 8px;
+            text-align: center;
+        }
+        .table-right input {
+            width: 80%;
+            text-align: center;
+        }
+        .receipt_img{
+            width: 400px;
+            height: 400px;
+        }
+        .form-container {
+            margin: 0 auto;
+            margin-left: 390px;
+            margin-bottom: 15px;
+            width: fit-content; /* 中身の幅に合わせる */
+        }
+        .kensaku{
+            height: 40px;
+            width: 300px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="d-flex">
+        <!-- サイドバー -->
+        <div class="sidebar">
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/">ホーム</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/receipt">レシート入力</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount">金額管理</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/admin">権限管理</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/plan">予算計画</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/amount_u">ユーザー金額</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/excel" onclick="return confirm('本当に実行しますか？');">Excel出力</a>
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/year">年予算</a>
+            <!--<a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/setting">設定</a>-->
+            <a class="btn btn-light btn-block mb-2" href="/group/<%= @group.groupid %>/signout">サインアウト</a>
+
+        </div>
+        <!-- 表エリア -->
+        <div class="table-container">
+            <!-- 左側の表 -->
+            <div class="table-left">
+                   <div class="form-container">
+                        <form method="get" action="/group/<%= @group.groupid %>/amount" class="row g-3">
+                          <input type="text" name="keyword" placeholder="日付・名前・金額を入力" value="<%= params[:keyword] %>" class="kensaku">
+                          <input type="submit" value="検索" class="btn btn-primary btn-sm">
+                        　<a href="/group/<%= @group.groupid %>/amount" class="btn btn-secondary btn-sm">全てを表示</a>
+                        </form>
+                          <% selected_year = params[:year]&.to_i || Date.today.year %>
+                            <div class="d-flex justify-content-center align-items-center mb-3" style="margin: 10px; margin-right:300px;">
+                              <form action="/group/<%= @group.groupid %>/amount" method="get" style="display:inline;">
+                                <input type="hidden" name="year" value="<%= selected_year - 1 %>">
+                                <button type="submit" class="btn btn-outline-secondary">&laquo; <%= selected_year - 1 %>年</button>
+                              </form>
+                            
+                              <h4 class="mx-4 mb-0"><%= selected_year %>年</h4>
+                            
+                              <form action="/group/<%= @group.groupid %>/amount" method="get" style="display:inline;">
+                                <input type="hidden" name="year" value="<%= selected_year + 1 %>">
+                                <button type="submit" class="btn btn-outline-secondary"><%= selected_year + 1 %>年 &raquo;</button>
+                              </form>
+                            </div>
+                        <% if @message %>
+                          <p><%= @message %></p>
+                        <% end %>
+                    </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>番号</th>
+                            <th>日付</th>
+                            <th>名前</th>
+                            <th>金額</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if @golds.any? %>
+                            <% @golds.each_with_index do |gold, index| %>
+                            <tr>
+                              <td>NO.<%= index + 1 %></td>
+                              <td><%= gold.date %></td>
+                              <td><%= gold.username %></td>
+                              <td><%= gold.money %></td>
+                              <td>
+                                <!-- 詳細ボタン -->
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-<%= gold.id %>">
+                                  詳細
+                                </button>
+                            
+                                <!-- 詳細モーダル -->
+                                <div class="modal fade" id="modal-<%= gold.id %>" tabindex="-1" aria-labelledby="modalLabel-<%= gold.id %>" aria-hidden="true">
+                                  <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                      <div class="modal-header">
+                                        <h5 class="modal-title" id="modalLabel-<%= gold.id %>">詳細</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                                      </div>
+                                      <div class="modal-body">
+                                        <p><strong>写真:</strong><br><img src="<%= gold.img_url %>" class="receipt_img"></p>
+                                        <p><strong>日付:</strong> <%= gold.date %></p>
+                                        <p><strong>名前:</strong> <%= gold.username %></p>
+                                        <p><strong>金額:</strong> <%= gold.money %></p>
+                                        <p><strong>品名:</strong>
+                                          <% gold.foods.each_with_index do |detail, i| %>
+                                            <ul>
+                                              品物<%= i + 1 %>: <%= detail.item %> - <%= detail.price %>円
+                                            </ul>
+                                          <% end %>
+                                        </p>
+                                      </div>
+                                      <div class="modal-footer">
+                                        <!-- 編集モーダル起動ボタン -->
+                                      <% if @determine %>
+                                        <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#editModal-<%= gold.id %>">
+                                          編集
+                                        </button>
+                                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-<%= gold.id %>">
+                                          削除
+                                        </button>                                    
+                                      <% end %>
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">閉じる</button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                            
+                                <!-- 編集モーダル -->
+                                <div class="modal fade" id="editModal-<%= gold.id %>" tabindex="-1" aria-labelledby="editModalLabel-<%= gold.id %>" aria-hidden="true">
+                                  <div class="modal-dialog">
+                                    <div class="modal-content">
+                                      <form action="/group/<%= @group.groupid %>/amount/<%= gold.id %>/edit" method="post">
+                                        <div class="modal-header">
+                                          <h5 class="modal-title" id="editModalLabel-<%= gold.id %>">編集</h5>
+                                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                          <div class="form-group">
+                                            <label for="date-<%= gold.id %>">日付</label>
+                                            <input type="date" class="form-control" name="date" id="date-<%= gold.id %>" value="<%= gold.date %>">
+                                          </div>
+                                          <div class="form-group">
+                                            <label for="username-<%= gold.id %>">名前</label>
+                                            <input type="text" class="form-control" name="username" id="username-<%= gold.id %>" value="<%= gold.username %>">
+                                          </div>
+                                          <div class="form-group">
+                                            <label for="money-<%= gold.id %>">金額</label>
+                                            <input type="number" class="form-control" name="money" id="money-<%= gold.id %>" value="<%= gold.money %>">
+                                          </div>
+                                        　<hr>
+                                          <label>品目一覧</label>
+                                          <% gold.foods.each_with_index do |detail, i| %>
+                                            <div class="form-group">
+                                              <label>品名<%= i + 1 %></label>
+                                              <input type="text" class="form-control mb-1" name="items[]" value="<%= detail.item %>">
+                                              <input type="number" class="form-control mb-3" name="prices[]" value="<%= detail.price %>" placeholder="金額">
+                                              <input type="hidden" name="food_ids[]" value="<%= detail.id %>">
+                                            </div>
+                                          <% end %>                                  
+                                          </div>
+                                        <div class="modal-footer">
+                                          <button type="submit" class="btn btn-success">保存</button>
+                                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+                                        </div>
+                                      </form>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="modal fade" id="deleteModal-<%= gold.id %>" tabindex="-1" aria-hidden="true">
+                                  <div class="modal-dialog">
+                                    <div class="modal-content">
+                                      <div class="modal-header">
+                                        <h5 class="modal-title">削除の確認</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                                      </div>
+                                      <div class="modal-body">
+                                        本当に削除しますか？
+                                      </div>
+                                      <div class="modal-footer">
+                                        <form action="/group/<%= @group.groupid %>/amount/<%= gold.id %>/delete" method="post">
+                                          <button type="submit" class="btn btn-danger">削除</button>
+                                        </form>
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                    <form action="/group/<%= @group.groupid %>/amount/<%= gold.id %>" method="post">
+                                      <input type="hidden" name="check" value="<%= !gold.check %>">
+                                      <button type="submit"
+                                              class="btn <%= gold.check ? 'btn-success' : 'btn-warning' %> btn-sm">
+                                        <%= gold.check ? '返金済み' : '未返金' %>
+                                      </button>
+                                    </form>
+                              </td>
+                            </tr>
+                            <% end%>
+                        <% end %>
+                    </tbody>
+                </table>
+    </div>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
+</body>
+</html>

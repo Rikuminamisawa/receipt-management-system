@@ -1,0 +1,46 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css">
+   <style>
+        .sidebar {
+            width: 200px;
+            background-color: #f8f9fa;
+            padding: 10px;
+            height: 100vh;
+        }
+        .form-container {
+            flex-grow: 1;
+            padding: 30px;
+            width: 500px;
+            margin: 0 auto;
+        }
+        .form-group input {
+            width: 300px;
+            background-color: #e9ecef;
+            border: none;
+            padding: 5px;
+        }
+        .photo-btn {
+            background-color: #b3b3b3;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+    </style>
+<body data-notice="<%= @notice %>">
+    <div class="form-container">
+        <h2 class="login-text">新規登録画面</h2>
+        <form action="/group/<%= @group.groupid %>/signup" method="post">
+        <input type="text" name="user" placeholder="アカウント名" class="form-control"><br>
+        <input type="password" name="password" placeholder="パスワード" class="form-control"><br>
+        <input type="password" name="password_confirmation" placeholder="パスワードの確認" class="form-control">
+        <input type="submit" value="新規登録" class="btn btn-primary">
+        </form>
+    </div>
+        <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          const notice = document.body.dataset.notice;
+          if (notice) {
+            alert(notice);
+          }
+        });
+      </script>
+</body>

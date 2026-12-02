@@ -1,0 +1,35 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css">
+    <style>
+        .sidebar {
+            width: 200px;
+            background-color: #f8f9fa;
+            padding: 10px;
+            height: 100vh;
+        }
+        .form-container {
+            flex-grow: 1;
+            padding: 30px;
+            width: 500px;
+            margin: 0 auto;
+        }
+        .form-group input {
+            width: 300px;
+            background-color: #e9ecef;
+            border: none;
+            padding: 5px;
+        }
+        .photo-btn {
+            background-color: #b3b3b3;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+    </style>
+<div class="form-container">
+    <h2 class="login-text">ログイン画面</h2>
+    <form action="/group_signin" method="post">
+    <input type="text" name="group_id" placeholder="グループid" class="form-control"><br>
+    <input type="integer" name="group_path" placeholder="グループパス" class="form-control"><br>
+    <input type="submit" value="入る" class="btn btn-primary">
+    </form>
+</div>

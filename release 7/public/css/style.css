@@ -1,0 +1,23 @@
+body{
+    text-align: center;
+}
+
+.user{
+    margin-top: 150px;
+}
+
+.login{
+    margin-top: 50px;
+    margin-bottom: 50px;
+
+}
+
+.signup{
+    margin-top: 50px;
+    margin-bottom: 50px;
+}
+
+.kaikei{
+    margin-bottom: 50px;
+    font-size: 35px;
+}
